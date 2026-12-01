@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <!-- Coastal Sea Gradient matching .sea-gradient in globals.css -->
+    <linearGradient id="sea-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0d9488" />
+      <stop offset="52%" stop-color="#14b8a6" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+
+    <!-- Subtle top-left specular highlight -->
+    <radialGradient id="glass-glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(14 12) rotate(45) scale(48)">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.32" />
+      <stop offset="55%" stop-color="#99f6e4" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#0284c7" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Soft drop shadow for foreground elements -->
+    <filter id="soft-shadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="1.5" flood-color="#0f172a" flood-opacity="0.22" />
+    </filter>
+  </defs>
+
+  <!-- Squircle container -->
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#sea-bg)" />
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#glass-glow)" />
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="15.25" stroke="#ffffff" stroke-opacity="0.28" stroke-width="1.5" />
+
+  <!-- Subtle compass ring -->
+  <circle cx="32" cy="32" r="21" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1.5" stroke-dasharray="3 4" />
+
+  <!-- Custom winding route path -->
+  <g filter="url(#soft-shadow)">
+    <path
+      d="M 17 46 C 17 31, 31 39, 34 29 C 36.5 21, 41 19, 46 18"
+      stroke="#ffffff"
+      stroke-width="4.5"
+      stroke-linecap="round"
+      fill="none"
+    />
+
+    <!-- Origin waypoint node (bottom-left) -->
+    <circle cx="17" cy="46" r="5.5" fill="#ffffff" />
+    <circle cx="17" cy="46" r="2.4" fill="#0d9488" />
+
+    <!-- Intermediate journal pin dot -->
+    <circle cx="31.5" cy="33.5" r="2.6" fill="#99f6e4" />
+
+    <!-- Destination 4-point compass star (top-right) -->
+    <path
+      d="M 46 9.5 L 48.6 15.4 L 54.5 18 L 48.6 20.6 L 46 26.5 L 43.4 20.6 L 37.5 18 L 43.4 15.4 Z"
+      fill="#ffffff"
+    />
+    <path
+      d="M 46 9.5 L 48.6 15.4 L 54.5 18 L 46 18 Z"
+      fill="#bae6fd"
+      fill-opacity="0.65"
+    />
+    <circle cx="46" cy="18" r="2" fill="#0284c7" />
+  </g>
+</svg>
