@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 180 40% 99%;
+  --foreground: 222 47% 11%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 47% 11%;
+  --primary: 175 84% 32%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 199 95% 94%;
+  --secondary-foreground: 200 85% 28%;
+  --muted: 180 25% 95%;
+  --muted-foreground: 215 16% 47%;
+  --accent: 171 77% 92%;
+  --accent-foreground: 175 84% 25%;
+  --border: 172 44% 88%;
+  --input: 172 44% 88%;
+  --ring: 175 84% 32%;
+  --radius: 0.75rem;
+}
+
+body {
+  background-color: #f7fbfb;
+  color: #0f172a;
+}
+
+.sea-gradient {
+  background: linear-gradient(135deg, #0d9488 0%, #14b8a6 52%, #0284c7 100%);
+}
+
+.soft-coastal-bg {
+  background: linear-gradient(135deg, #ffffff 0%, #f0fdfa 55%, #e0f2fe 100%);
+}
+
+.map-canvas-pattern {
+  background-color: #f4fbfb;
+  background-image:
+    radial-gradient(circle at 18% 22%, rgba(186, 230, 253, 0.55) 0%, transparent 40%),
+    radial-gradient(circle at 84% 78%, rgba(153, 246, 228, 0.45) 0%, transparent 42%),
+    linear-gradient(to right, rgba(20, 184, 166, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 184, 166, 0.06) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+}

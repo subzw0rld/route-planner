@@ -1,0 +1,235 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TripStatus {
+  PLANNED
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum CollaboratorRole {
+  VIEWER
+  EDITOR
+}
+
+enum JournalType {
+  TEXT
+  AUDIO
+  VIDEO
+}
+
+enum OdometerReadingKind {
+  START
+  SEGMENT
+  END
+}
+
+enum OtpChannel {
+  EMAIL
+  SMS
+}
+
+model User {
+  id                 String   @id @default(cuid())
+  email              String?  @unique
+  phone              String?  @unique
+  username           String?  @unique
+  passwordHash       String?
+  googleId           String?  @unique
+  name               String?
+  avatarUrl          String?
+  biometricPublicKey String?
+  biometricDeviceId  String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  trips                 Trip[]
+  collaborations        TripCollaborator[]
+  areasOfInterest       AreaOfInterest[]
+  journalEntries        JournalEntry[]
+  odometerRecords       OdometerRecord[]
+  refreshTokens         RefreshToken[]
+  passwordResetTokens   PasswordResetToken[]
+  webPushSubscriptions  WebPushSubscription[]
+}
+
+model RefreshToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model OtpChallenge {
+  id         String     @id @default(cuid())
+  identifier String
+  channel    OtpChannel
+  codeHash   String
+  attempts   Int        @default(0)
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime   @default(now())
+
+  @@index([identifier, createdAt])
+}
+
+model WebPushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Trip {
+  id                    String     @id @default(cuid())
+  ownerId               String
+  owner                 User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  customName            String?
+  formattedName         String     @unique
+  originName            String
+  originLat             Float
+  originLng             Float
+  destinationName       String
+  destinationLat        Float
+  destinationLng        Float
+  isMultiDay            Boolean    @default(false)
+  status                TripStatus @default(PLANNED)
+  selectedRoutePolyline String?
+  selectedRouteMetadata Json?
+  shareToken            String?    @unique
+  totalDistanceKm       Float      @default(0)
+  avgFuelConsumption    Float?
+  startedAt             DateTime   @default(now())
+  endedAt               DateTime?
+  createdAt             DateTime   @default(now())
+  updatedAt             DateTime   @updatedAt
+
+  collaborators         TripCollaborator[]
+  days                  TripDay[]
+  areasOfInterest       AreaOfInterest[]
+  journalEntries        JournalEntry[]
+  odometerRecords       OdometerRecord[]
+
+  @@index([ownerId, startedAt])
+}
+
+model TripCollaborator {
+  id           String           @id @default(cuid())
+  tripId       String
+  trip         Trip             @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  userId       String?
+  user         User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  invitedEmail String
+  role         CollaboratorRole @default(EDITOR)
+  createdAt    DateTime         @default(now())
+
+  @@unique([tripId, invitedEmail])
+}
+
+model TripDay {
+  id                     String    @id @default(cuid())
+  tripId                 String
+  trip                   Trip      @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  dayNumber              Int
+  plannedDate            DateTime
+  plannedDestinationName String
+  plannedLat             Float
+  plannedLng             Float
+  actualStopName         String?
+  actualStopLat          Float?
+  actualStopLng          Float?
+  isDestinationReached   Boolean   @default(false)
+  checkpointReachedAt    DateTime?
+  notes                  String?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  journalEntries         JournalEntry[]
+  odometerRecords        OdometerRecord[]
+
+  @@unique([tripId, dayNumber])
+}
+
+model AreaOfInterest {
+  id        String   @id @default(cuid())
+  tripId    String
+  trip      Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  comment   String
+  latitude  Float
+  longitude Float
+  createdAt DateTime @default(now())
+
+  @@index([tripId])
+}
+
+model JournalEntry {
+  id          String      @id @default(cuid())
+  tripId      String
+  trip        Trip        @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  tripDayId   String?
+  tripDay     TripDay?    @relation(fields: [tripDayId], references: [id], onDelete: SetNull)
+  userId      String
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type        JournalType
+  textContent String?
+  mediaUrl    String?
+  latitude    Float
+  longitude   Float
+  recordedAt  DateTime    @default(now())
+  createdAt   DateTime    @default(now())
+
+  @@index([tripId, recordedAt])
+}
+
+model OdometerRecord {
+  id                  String              @id @default(cuid())
+  tripId              String
+  trip                Trip                @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  tripDayId           String?
+  tripDay             TripDay?            @relation(fields: [tripDayId], references: [id], onDelete: SetNull)
+  userId              String
+  user                User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  readingKind         OdometerReadingKind @default(END)
+  label               String?
+  imageUrl            String
+  extractedDistanceKm Float?
+  extractedAvgFuel    Float?
+  latitude            Float?
+  longitude           Float?
+  rawExtraction       Json?
+  verifiedByUser      Boolean             @default(false)
+  capturedAt          DateTime            @default(now())
+
+  @@index([tripId])
+}

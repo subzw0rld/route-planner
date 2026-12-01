@@ -1,0 +1,22 @@
+{
+  "name": "route-planner-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@9.12.3",
+  "scripts": {
+    "build": "pnpm -r build",
+    "test": "pnpm --filter @route-planner/shared test && pnpm --filter @route-planner/api test && pnpm --filter @route-planner/web test",
+    "test:coverage": "pnpm --filter @route-planner/shared test:coverage && pnpm --filter @route-planner/api test:coverage && pnpm --filter @route-planner/web test:coverage",
+    "db:generate": "pnpm --filter @route-planner/api db:generate",
+    "db:migrate": "pnpm --filter @route-planner/api db:migrate",
+    "predev": "bash scripts/ensure-postgres.sh",
+    "dev": "pnpm --parallel --filter @route-planner/api --filter @route-planner/web dev",
+    "prestart": "bash scripts/ensure-postgres.sh",
+    "start": "pnpm --parallel --filter @route-planner/api --filter @route-planner/web start",
+    "dev:api": "pnpm --filter @route-planner/api dev",
+    "dev:web": "pnpm --filter @route-planner/web dev"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2"
+  }
+}
